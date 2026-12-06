@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equipment Maintenance — FarmHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5b3a'/%3E%3Cpath d='M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z' fill='none' stroke='%23e9c46a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .machines { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-bottom: 16px; }
@@ -15,16 +16,17 @@
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="index.html">🌾 FarmHub</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5b3a"/><path d="M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-linecap="round"/></svg>FarmHub</a>
   <nav>
     <a href="index.html">Home</a>
-    <a href="market.html">Crop Markets</a>
-    <a href="livestock-tracker.html">Livestock Tracker</a>
-    <a href="equipment.html" class="active">Equipment Maintenance</a>
+    <a href="market.html">Markets</a>
+    <a href="livestock-tracker.html">Livestock</a>
+    <a href="equipment.html" class="active">Equipment</a>
     <a href="calculators.html">Calculators</a>
   </nav>
 </header>
 <main>
+  <p class="eyebrow">Equipment</p>
   <h1>Equipment maintenance</h1>
   <p class="lead">Add each machine with its service interval, log every service, and see at a glance what's due. Saved in this browser — use Backup to keep a copy.</p>
 
@@ -32,7 +34,7 @@
     <button class="btn" onclick="editMachine()">+ Add machine</button>
     <button class="btn ghost" onclick="exportCSV()">Export full log (CSV)</button>
     <button class="btn ghost" onclick="backup()">Backup</button>
-    <label class="btn ghost" style="margin:0;color:var(--green)">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+    <label class="btn ghost" style="margin:0">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
     <a class="btn ghost" href="templates/equipment-record-sheet.html">Blank paper sheet</a>
   </div>
 

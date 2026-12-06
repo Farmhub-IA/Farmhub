@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farm Calculators — FarmHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5b3a'/%3E%3Cpath d='M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z' fill='none' stroke='%23e9c46a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .calcs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
@@ -15,22 +16,23 @@
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="index.html">🌾 FarmHub</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5b3a"/><path d="M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-linecap="round"/></svg>FarmHub</a>
   <nav>
     <a href="index.html">Home</a>
-    <a href="market.html">Crop Markets</a>
-    <a href="livestock-tracker.html">Livestock Tracker</a>
-    <a href="equipment.html">Equipment Maintenance</a>
+    <a href="market.html">Markets</a>
+    <a href="livestock-tracker.html">Livestock</a>
+    <a href="equipment.html">Equipment</a>
     <a href="calculators.html" class="active">Calculators</a>
   </nav>
 </header>
 <main>
+  <p class="eyebrow">Planning</p>
   <h1>Farm calculators</h1>
   <p class="lead">Quick numbers for planning. Results update as you type. These are estimates — check product labels and your agronomist or vet for specifics.</p>
 
   <div class="calcs">
     <div class="card calc" data-calc="breakeven">
-      <h2>💵 Breakeven price</h2>
+      <h2>Breakeven price</h2>
       <div class="form">
         <div><label>Total cost per acre ($)</label><input type="number" name="cost" value="750"></div>
         <div><label>Expected yield (bu/acre)</label><input type="number" name="yield" value="180"></div>
@@ -40,7 +42,7 @@
     </div>
 
     <div class="card calc" data-calc="seed">
-      <h2>🌱 Seed needed</h2>
+      <h2>Seed needed</h2>
       <div class="form">
         <div><label>Target population (seeds/acre)</label><input type="number" name="pop" value="34000"></div>
         <div><label>Acres</label><input type="number" name="acres" value="160"></div>
@@ -52,7 +54,7 @@
     </div>
 
     <div class="card calc" data-calc="fert">
-      <h2>🧪 Fertilizer product rate</h2>
+      <h2>Fertilizer product rate</h2>
       <div class="form">
         <div><label>Nutrient needed (lb/acre)</label><input type="number" name="need" value="150"></div>
         <div><label>Product</label><select name="analysis">
@@ -66,7 +68,7 @@
     </div>
 
     <div class="card calc" data-calc="bin">
-      <h2>🛢 Grain bin capacity</h2>
+      <h2>Grain bin capacity</h2>
       <div class="form">
         <div><label>Diameter (ft)</label><input type="number" name="d" value="36"></div>
         <div><label>Grain depth (ft, level)</label><input type="number" name="h" value="24"></div>
@@ -76,7 +78,7 @@
     </div>
 
     <div class="card calc" data-calc="due">
-      <h2>🐣 Birth due date</h2>
+      <h2>Birth due date</h2>
       <div class="form">
         <div><label>Species</label><select name="species">
           <option value="283">Cattle (283 d)</option><option value="147">Sheep (147 d)</option><option value="150">Goat (150 d)</option><option value="114">Pig (114 d)</option>
@@ -88,7 +90,7 @@
     </div>
 
     <div class="card calc" data-calc="stocking">
-      <h2>🌾 Pasture stocking rate</h2>
+      <h2>Pasture stocking rate</h2>
       <div class="form">
         <div><label>Pasture acres</label><input type="number" name="acres" value="80"></div>
         <div><label>Forage produced (lb dry matter/acre)</label><input type="number" name="dm" value="4000"></div>
@@ -100,7 +102,7 @@
     </div>
 
     <div class="card calc" data-calc="spray">
-      <h2>💧 Sprayer tank mix</h2>
+      <h2>Sprayer tank mix</h2>
       <div class="form">
         <div><label>Tank size (gal)</label><input type="number" name="tank" value="500"></div>
         <div><label>Spray volume (gal/acre)</label><input type="number" name="gpa" value="15"></div>
@@ -110,7 +112,7 @@
     </div>
 
     <div class="card calc" data-calc="hay">
-      <h2>🟫 Winter hay needs</h2>
+      <h2>Winter hay needs</h2>
       <div class="form">
         <div><label>Number of head</label><input type="number" name="head" value="40"></div>
         <div><label>Avg weight (lb)</label><input type="number" name="wt" value="1200"></div>

@@ -6,35 +6,42 @@
 <title>Livestock Tracker — FarmHub</title>
 <!-- Standalone file: download it and open in any browser. Works offline. Data is saved in this browser; use Backup to save a file. -->
 <style>
-:root{--bg:#f6f4ee;--card:#fff;--ink:#23291f;--muted:#6b7262;--line:#e2ded2;--green:#3f6b2a;--soft:#e6eedd;--red:#b04a3a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
-header{background:var(--green);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header b{font-size:1.15rem}header a{color:#e8f0e0;font-size:.9rem}
-.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tabs button{background:none;border:0;color:#e8f0e0;padding:8px 12px;border-radius:6px;font:inherit;cursor:pointer}
-.tabs button.on,.tabs button:hover{background:rgba(255,255,255,.15);color:#fff}
-main{max-width:1150px;margin:0 auto;padding:24px 18px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-h2{margin:0 0 12px;font-size:1.2rem}
-.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
-.stat .n{font-size:1.8rem;font-weight:700}.stat .l{color:var(--muted);font-size:.85rem}
-table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.03em}
-.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.form .full{grid-column:1/-1}
-label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px}
-input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
-.btn{border:1px solid var(--green);background:var(--green);color:#fff;padding:7px 13px;border-radius:6px;font:inherit;font-size:.9rem;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--green)}.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}.btn.sm{padding:3px 8px;font-size:.8rem}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input,.bar select{width:auto}
-.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;background:var(--soft);color:var(--green)}
-.badge.warn{background:#f8ecd4;color:#8a5a10}.badge.bad{background:#f6dcd7;color:var(--red)}.badge.gray{background:#eee;color:#666}
+:root{--bg:#f7f7f4;--card:#fff;--ink:#17211b;--ink-2:#3c4840;--muted:#6b766f;--line:#e4e6e0;--line-2:#eef0eb;--green:#1f5b3a;--green-2:#2f7a4f;--soft:#e8f1ea;--wheat:#c9973f;--red:#b3412f;--shadow:0 1px 2px rgba(23,33,27,.04),0 2px 8px rgba(23,33,27,.04);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:64px}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+header .brand small{font-weight:500;color:var(--muted);font-size:.9rem;padding-left:10px;border-left:1px solid var(--line)}
+.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--ink-2);padding:20px 12px;font:inherit;font-size:.92rem;font-weight:500;cursor:pointer}
+.tabs button:hover{color:var(--green)}.tabs button.on{color:var(--green);border-bottom-color:var(--green)}
+main{max-width:1160px;margin:0 auto;padding:32px 28px 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow)}
+h2{margin:0 0 14px;font-size:1.1rem;font-weight:650;letter-spacing:-.01em}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
+.stat{margin:0}.stat .n{font-size:2rem;font-weight:700;letter-spacing:-.02em;color:var(--green)}.stat .l{color:var(--muted);font-size:.82rem;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+th{color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;background:#fafbf8;border-bottom-color:var(--line)}
+tr:last-child td{border-bottom:none}tr:hover td{background:#fafbf8}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.form .full{grid-column:1/-1}
+label{display:block;font-size:.8rem;font-weight:550;color:var(--ink-2);margin-bottom:5px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.92rem;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green-2);box-shadow:0 0 0 3px rgba(47,122,79,.15)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:var(--green);color:#fff;padding:9px 16px;border-radius:8px;font:inherit;font-size:.9rem;font-weight:550;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--green-2);border-color:var(--green-2)}
+.btn.ghost{background:#fff;color:var(--ink-2);border-color:var(--line)}.btn.ghost:hover{background:var(--line-2)}
+.btn.danger{background:#fff;color:var(--red);border-color:#e9c3bb}.btn.danger:hover{background:#f8e4df}.btn.sm{padding:4px 10px;font-size:.8rem;border-radius:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.bar input,.bar select{width:auto}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--soft);color:var(--green)}
+.badge.warn{background:#f8efdd;color:#8a5a10}.badge.bad{background:#f8e4df;color:var(--red)}.badge.gray{background:var(--line-2);color:var(--muted)}
 .muted{color:var(--muted)}.hide{display:none}
-dialog{border:0;border-radius:12px;padding:20px;max-width:720px;width:95%}dialog::backdrop{background:rgba(0,0,0,.35)}
-@media print{header,.bar,.noprint{display:none!important}.card{border:0}}
+dialog{border:0;border-radius:14px;padding:28px;max-width:720px;width:95%;box-shadow:0 12px 32px rgba(23,33,27,.12)}dialog::backdrop{background:rgba(23,33,27,.4)}
+@media(max-width:960px){header .brand small{display:none}.tabs button{padding:20px 9px}}
+@media(max-width:700px){header{padding:0 16px}.tabs button{padding:10px 8px}main{padding:20px 16px 56px}}
+@media print{header,.bar,.noprint{display:none!important}.card{border:0;box-shadow:none}}
 </style>
 </head>
 <body>
 <header>
-  <b>🐄 Livestock Tracker</b><a href="index.html">← FarmHub</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5b3a"/><path d="M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-linecap="round"/></svg>FarmHub <small>Livestock Tracker</small></a>
   <nav class="tabs" id="tabs">
     <button data-t="dash" class="on">Dashboard</button><button data-t="animals">Animals</button>
     <button data-t="weights">Weights</button><button data-t="health">Health</button>

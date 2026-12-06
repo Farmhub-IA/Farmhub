@@ -4,58 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FarmHub — All-in-one farm toolkit</title>
+<meta name="description" content="Free, open-source farm management tools: crop market prices, livestock records, equipment maintenance logs and farm calculators.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5b3a'/%3E%3Cpath d='M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z' fill='none' stroke='%23e9c46a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+  .hero { background: linear-gradient(135deg, #1f5b3a 0%, #17452c 100%); color: #fff; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(233,196,106,.18), transparent 45%); pointer-events: none; }
+  .hero-inner { max-width: 1160px; margin: 0 auto; padding: 72px 28px 80px; position: relative; z-index: 1; }
+  .hero .eyebrow { color: #e9c46a; }
+  .hero h1 { font-size: 2.8rem; max-width: 720px; margin-bottom: 16px; letter-spacing: -0.025em; }
+  .hero p { color: rgba(255,255,255,.8); font-size: 1.12rem; max-width: 620px; margin: 0 0 30px; }
+  .hero .btn { background: #e9c46a; border-color: #e9c46a; color: #17211b; padding: 12px 20px; font-size: .95rem; }
+  .hero .btn:hover { background: #f1d28a; border-color: #f1d28a; }
+  .hero .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+  .hero .btn.ghost:hover { background: rgba(255,255,255,.08); }
+  .trust { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 40px; color: rgba(255,255,255,.75); font-size: .9rem; }
+  .trust span { display: flex; align-items: center; gap: 8px; }
+  .trust svg { width: 18px; height: 18px; color: #e9c46a; }
+  .tools { margin-top: -44px; position: relative; z-index: 2; }
+  .tool { display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
+  .tool:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .tool h2 { margin: 0 0 6px; }
+  .tool p { color: var(--muted); margin: 0 0 20px; flex: 1; font-size: .93rem; }
+  .tool .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .section-title { margin: 56px 0 6px; font-size: 1.4rem; }
+  .dl td:first-child { font-weight: 600; white-space: nowrap; }
+  .dl td:last-child { text-align: right; }
+  .dl .type { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; padding: 2px 6px; border-radius: 4px; background: var(--line-2); color: var(--muted); margin-right: 8px; }
+  @media (max-width: 700px) { .hero h1 { font-size: 2rem; } .hero-inner { padding: 48px 16px 72px; } }
+</style>
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="index.html">🌾 FarmHub</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5b3a"/><path d="M16 26V9M16 14c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 6c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-linecap="round"/></svg>FarmHub</a>
   <nav>
     <a href="index.html" class="active">Home</a>
-    <a href="market.html">Crop Markets</a>
-    <a href="livestock-tracker.html">Livestock Tracker</a>
-    <a href="equipment.html">Equipment Maintenance</a>
+    <a href="market.html">Markets</a>
+    <a href="livestock-tracker.html">Livestock</a>
+    <a href="equipment.html">Equipment</a>
     <a href="calculators.html">Calculators</a>
   </nav>
 </header>
-<main>
-  <h1>All-in-one farm toolkit</h1>
-  <p class="lead">Free, open-source tools for small and mid-size farms. Everything runs in your browser — no accounts, and your records stay on your own computer.</p>
 
-  <div class="grid">
-    <div class="card">
-      <h2>📈 Crop Markets</h2>
-      <p>Monthly prices received for corn, soybeans, wheat, cattle and hogs, with trend charts. Updated automatically from USDA NASS.</p>
-      <a class="btn" href="market.html">Open market data</a>
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Farm management toolkit</p>
+    <h1>Run the business side of your farm in one place.</h1>
+    <p>Market prices, herd records, equipment maintenance and planning calculators. Free, open source, and private: your records never leave your computer.</p>
+    <a class="btn" href="livestock-tracker.html">Open livestock tracker</a>
+    <a class="btn ghost" href="market.html">View market prices</a>
+    <div class="trust">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No account needed</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Works offline</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>USDA market data</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free &amp; open source</span>
     </div>
-    <div class="card">
-      <h2>🐄 Livestock Tracker</h2>
-      <p>Track animals, weights, health treatments and breeding. A single file you can download and use offline.</p>
-      <a class="btn" href="livestock-tracker.html">Open tracker</a>
-      <a class="btn ghost" href="livestock-tracker.html" download>Download</a>
+  </div>
+</section>
+
+<main style="padding-top:0">
+  <div class="grid tools">
+    <div class="card tool">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div>
+      <h2>Crop Markets</h2>
+      <p>Monthly USDA prices for corn, soybeans, wheat, cattle and hogs, with trend charts and your local elevator bids.</p>
+      <div class="actions"><a class="btn" href="market.html">View prices</a></div>
     </div>
-    <div class="card">
-      <h2>🚜 Equipment Maintenance</h2>
-      <p>Log oil changes, repairs and hours for each machine, see what's due, and print a record sheet for the shop wall.</p>
-      <a class="btn" href="equipment.html">Open maintenance log</a>
+    <div class="card tool">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></div>
+      <h2>Livestock Tracker</h2>
+      <p>Herd records, weights and daily gain, health treatments with withdrawal alerts, and breeding with automatic due dates.</p>
+      <div class="actions"><a class="btn" href="livestock-tracker.html">Open tracker</a><a class="btn ghost" href="livestock-tracker.html" download>Download</a></div>
     </div>
-    <div class="card">
-      <h2>🧮 Farm Calculators</h2>
-      <p>Breakeven price, seed and fertilizer needs, grain bin capacity, birth due dates, stocking rate, sprayer mix and hay needs.</p>
-      <a class="btn" href="calculators.html">Open calculators</a>
+    <div class="card tool">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+      <h2>Equipment Maintenance</h2>
+      <p>Service intervals by hours, miles or days, a full cost history per machine, and printable record sheets.</p>
+      <div class="actions"><a class="btn" href="equipment.html">Open log</a></div>
+    </div>
+    <div class="card tool">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/></svg></div>
+      <h2>Farm Calculators</h2>
+      <p>Breakeven price, seed and fertilizer, grain bin capacity, due dates, stocking rate, sprayer mix and hay needs.</p>
+      <div class="actions"><a class="btn" href="calculators.html">Open calculators</a></div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px">
-    <h2>📥 Downloads</h2>
-    <table>
-      <tr><th>File</th><th>What it is</th><th></th></tr>
-      <tr><td>livestock-tracker.html</td><td>Offline livestock tracker — open in any browser, no install</td><td><a href="livestock-tracker.html" download>Download</a></td></tr>
-      <tr><td>livestock-template.csv</td><td>Blank herd spreadsheet for Excel / Google Sheets</td><td><a href="templates/livestock-template.csv" download>Download</a></td></tr>
-      <tr><td>equipment-maintenance-log.csv</td><td>Blank maintenance record sheet for Excel / Google Sheets</td><td><a href="templates/equipment-maintenance-log.csv" download>Download</a></td></tr>
-      <tr><td>equipment-record-sheet.html</td><td>Printable paper maintenance record sheet</td><td><a href="templates/equipment-record-sheet.html">Open &amp; print</a></td></tr>
+  <h2 class="section-title">Downloads</h2>
+  <p class="lead">Templates for Excel, Google Sheets, or the shop wall.</p>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="dl">
+      <tr><th>File</th><th>Description</th><th></th></tr>
+      <tr><td><span class="type">HTML</span>livestock-tracker.html</td><td>Offline livestock tracker. Open in any browser, no install.</td><td><a class="btn ghost small" href="livestock-tracker.html" download>Download</a></td></tr>
+      <tr><td><span class="type">CSV</span>livestock-template.csv</td><td>Blank herd spreadsheet. Imports into the tracker.</td><td><a class="btn ghost small" href="templates/livestock-template.csv" download>Download</a></td></tr>
+      <tr><td><span class="type">CSV</span>equipment-maintenance-log.csv</td><td>Blank maintenance log for Excel or Google Sheets.</td><td><a class="btn ghost small" href="templates/equipment-maintenance-log.csv" download>Download</a></td></tr>
+      <tr><td><span class="type">PRINT</span>equipment-record-sheet</td><td>Printable paper maintenance record sheet.</td><td><a class="btn ghost small" href="templates/equipment-record-sheet.html">Open &amp; print</a></td></tr>
     </table>
   </div>
 </main>
-<footer>FarmHub · MIT licensed · Market data: USDA National Agricultural Statistics Service</footer>
+<footer>© FarmHub · MIT licensed · Market data from the USDA National Agricultural Statistics Service</footer>
 </body>
 </html>
