@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment Maintenance — FarmHub</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .machines { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-bottom: 16px; }
+  .machine { cursor: pointer; } .machine.selected { outline: 2px solid var(--green); }
+  .machine h3 { margin: 0 0 2px; } .machine .meta { color: var(--muted); font-size: .85rem; }
+  .print-head { display: none; }
+  @media print { .print-head { display: block; } .machines, .form-card { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html">🌾 FarmHub</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="market.html">Crop Markets</a>
+    <a href="livestock-tracker.html">Livestock Tracker</a>
+    <a href="equipment.html" class="active">Equipment Maintenance</a>
+    <a href="calculators.html">Calculators</a>
+  </nav>
+</header>
+<main>
+  <h1>Equipment maintenance</h1>
+  <p class="lead">Add each machine with its service interval, log every service, and see at a glance what's due. Saved in this browser — use Backup to keep a copy.</p>
+
+  <div class="toolbar no-print">
+    <button class="btn" onclick="editMachine()">+ Add machine</button>
+    <button class="btn ghost" onclick="exportCSV()">Export full log (CSV)</button>
+    <button class="btn ghost" onclick="backup()">Backup</button>
+    <label class="btn ghost" style="margin:0;color:var(--green)">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+    <a class="btn ghost" href="templates/equipment-record-sheet.html">Blank paper sheet</a>
+  </div>
+
+  <div class="machines" id="machines"></div>
+
+  <div id="detail"></div>
+</main>
+<footer>FarmHub · Equipment records stay on this computer.</footer>
+
+<dialog id="dlg" style="border:0;border-radius:12px;max-width:640px;width:95%">
+  <form method="dialog" id="mForm">
+    <h2 id="dlgTitle" style="margin-top:0">Machine</h2>
+    <div class="form">
+      <div><label>Name *</label><input name="name" required placeholder="Main tractor"></div>
+      <div><label>Type</label><select name="type"><option>Tractor</option><option>Combine</option><option>Truck</option><option>Sprayer</option><option>Planter / drill</option><option>Baler</option><option>Mower</option><option>Skid steer / loader</option><option>ATV / UTV</option><option>Implement</option><option>Other</option></select></div>
+      <div><label>Make / model</label><input name="model"></div>
+      <div><label>Year</label><input name="year" type="number"></div>
+      <div><label>Serial / VIN</label><input name="serial"></div>
+      <div><label>Meter</label><select name="meter"><option value="hrs">Hours</option><option value="mi">Miles</option><option value="">None</option></select></div>
+      <div><label>Current reading</label><input name="reading" type="number"></div>
+      <div><label>Service every (hrs/mi)</label><input name="intervalUnits" type="number" placeholder="250"></div>
+      <div><label>…or every (days)</label><input name="intervalDays" type="number" placeholder="365"></div>
+      <div class="full"><label>Notes (oil type, filter part #s…)</label><textarea name="notes" rows="2"></textarea></div>
+    </div>
+    <div class="toolbar" style="justify-content:flex-end;margin:16px 0 0">
+      <button class="btn danger" type="button" id="mDelete">Delete</button>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY = 'farmhub.equipment';
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { machines: [], services: [] };
+let sel = db.machines[0]?.id;
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const today = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); render(); };
+const money = v => v ? '$' + (+v).toFixed(2) : '';
+const servicesFor = id => db.services.filter(s => s.machine === id).sort((a, b) => b.date.localeCompare(a.date) || (b.reading || 0) - (a.reading || 0));
+
+function dueStatus(m) {
+  const last = servicesFor(m.id).find(s => s.routine);
+  const out = [];
+  if (m.intervalUnits && m.reading) {
+    const base = last?.reading ? +last.reading : 0, left = base + +m.intervalUnits - +m.reading;
+    out.push({ left, text: left < 0 ? `${-left} ${m.meter} overdue` : `due in ${left} ${m.meter}`, level: left < 0 ? 'bad' : left <= m.intervalUnits * 0.1 ? 'warn' : '' });
+  }
+  if (m.intervalDays && last) {
+    const d = new Date(last.date + 'T00:00'); d.setDate(d.getDate() + +m.intervalDays);
+    const left = Math.round((d - new Date(today() + 'T00:00')) / 864e5);
+    out.push({ left, text: left < 0 ? `${-left} days overdue` : `due in ${left} days`, level: left < 0 ? 'bad' : left <= 30 ? 'warn' : '' });
+  }
+  if (!out.length) return { text: (m.intervalUnits || m.intervalDays) && !last ? 'No routine service logged' : 'No interval set', level: 'warn' };
+  return out.sort((a, b) => (a.level === 'bad' ? -1 : 0) - (b.level === 'bad' ? -1 : 0))[0];
+}
+
+function render() {
+  if (!db.machines.length) { $('machines').innerHTML = '<div class="card">No machines yet. Click <b>Add machine</b> to start.</div>'; $('detail').innerHTML = ''; return; }
+  if (!db.machines.find(m => m.id === sel)) sel = db.machines[0].id;
+  $('machines').innerHTML = db.machines.map(m => { const s = dueStatus(m), cost = servicesFor(m.id).reduce((t, x) => t + (+x.parts || 0) + (+x.labor || 0), 0);
+    return `<div class="card machine ${m.id === sel ? 'selected' : ''}" onclick="sel='${m.id}';render()">
+      <h3>${esc(m.name)}</h3><div class="meta">${esc([m.year, m.model].filter(Boolean).join(' '))}${m.reading ? ' · ' + m.reading + ' ' + m.meter : ''}</div>
+      <div style="margin-top:8px"><span class="badge ${s.level}">${s.text}</span> <span class="meta">· $${cost.toFixed(0)} spent</span></div></div>`; }).join('');
+  const m = db.machines.find(x => x.id === sel), list = servicesFor(m.id);
+  const total = list.reduce((t, x) => t + (+x.parts || 0) + (+x.labor || 0), 0);
+  $('detail').innerHTML = `
+  <div class="card">
+    <div class="print-head"><h1>Maintenance record — ${esc(m.name)}</h1></div>
+    <div class="toolbar"><h2 style="margin:0;flex:1">${esc(m.name)} <span class="lead" style="font-size:.9rem">${esc(m.type)}</span></h2>
+      <button class="btn ghost small no-print" onclick="editMachine('${m.id}')">Edit machine</button><button class="btn ghost small no-print" onclick="print()">Print record sheet</button></div>
+    <table style="margin-bottom:12px"><tr><th>Make / model</th><th>Year</th><th>Serial / VIN</th><th>Reading</th><th>Interval</th><th>Lifetime cost</th></tr>
+      <tr><td>${esc(m.model)}</td><td>${esc(m.year)}</td><td>${esc(m.serial)}</td><td>${esc(m.reading)} ${m.meter}</td>
+      <td>${[m.intervalUnits && m.intervalUnits + ' ' + m.meter, m.intervalDays && m.intervalDays + ' days'].filter(Boolean).join(' / ') || '—'}</td><td>$${total.toFixed(2)}</td></tr></table>
+    ${m.notes ? `<p class="lead" style="margin:0 0 12px">📝 ${esc(m.notes)}</p>` : ''}
+  </div>
+  <div class="card form-card no-print" style="margin-top:16px"><h2 style="margin-top:0">Log service</h2>
+    <div class="form">
+      <div><label>Date</label><input type="date" id="sDate" value="${today()}"></div>
+      <div><label>Reading (${m.meter || '—'})</label><input type="number" id="sReading" value="${esc(m.reading)}"></div>
+      <div><label>Service type</label><select id="sType"><option>Oil &amp; filter change</option><option>Full service</option><option>Grease / lube</option><option>Hydraulic fluid / filter</option><option>Air filter</option><option>Fuel filter</option><option>Coolant</option><option>Belts / chains</option><option>Tires</option><option>Blades / wear parts</option><option>Repair</option><option>Inspection</option><option>Other</option></select></div>
+      <div><label>Counts as routine service?</label><select id="sRoutine"><option value="1">Yes — resets due counter</option><option value="">No</option></select></div>
+      <div class="full"><label>Parts used / work done</label><input id="sDesc"></div>
+      <div><label>Parts cost ($)</label><input type="number" step="0.01" id="sParts"></div>
+      <div><label>Labor cost ($)</label><input type="number" step="0.01" id="sLabor"></div>
+      <div><label>Done by</label><input id="sBy"></div>
+      <div style="align-self:end"><button class="btn" onclick="addService()">Save entry</button></div>
+    </div></div>
+  <div class="card" style="margin-top:16px"><h2 style="margin-top:0">Service history</h2>
+    ${list.length ? `<table><tr><th>Date</th><th class="num">Reading</th><th>Type</th><th>Work done</th><th class="num">Parts</th><th class="num">Labor</th><th>By</th><th class="no-print"></th></tr>
+    ${list.map(s => `<tr><td>${s.date}</td><td class="num">${esc(s.reading)}</td><td>${esc(s.type)}${s.routine ? '' : ' <span class="badge" style="background:#eee;color:#666">non-routine</span>'}</td><td>${esc(s.desc)}</td><td class="num">${money(s.parts)}</td><td class="num">${money(s.labor)}</td><td>${esc(s.by)}</td>
+      <td class="no-print"><button class="btn danger small" onclick="delService('${s.id}')">✕</button></td></tr>`).join('')}</table>` : '<p class="lead">No service logged yet.</p>'}
+  </div>`;
+}
+
+function editMachine(id) {
+  const f = $('mForm'), m = id ? db.machines.find(x => x.id === id) : { type: 'Tractor', meter: 'hrs' };
+  [...f.elements].forEach(el => { if (el.name) el.value = m[el.name] ?? ''; });
+  $('dlgTitle').textContent = id ? 'Edit ' + m.name : 'Add machine';
+  $('mDelete').style.display = id ? '' : 'none';
+  $('mDelete').onclick = () => { if (confirm(`Delete ${m.name} and its whole service history?`)) { db.machines = db.machines.filter(x => x.id !== id); db.services = db.services.filter(s => s.machine !== id); $('dlg').close(); save(); } };
+  $('dlg').onclose = () => { if ($('dlg').returnValue !== 'save') return;
+    const rec = Object.fromEntries([...f.elements].filter(e => e.name).map(e => [e.name, e.value.trim()]));
+    if (id) Object.assign(m, rec); else { const n = { id: uid(), ...rec }; db.machines.push(n); sel = n.id; } save(); };
+  $('dlg').returnValue = ''; $('dlg').showModal();
+}
+
+function addService() {
+  const m = db.machines.find(x => x.id === sel), reading = $('sReading').value;
+  db.services.push({ id: uid(), machine: sel, date: $('sDate').value, reading, type: $('sType').value, routine: !!$('sRoutine').value, desc: $('sDesc').value, parts: $('sParts').value, labor: $('sLabor').value, by: $('sBy').value });
+  if (reading && (!m.reading || +reading > +m.reading)) m.reading = reading;
+  save();
+}
+function delService(id) { if (confirm('Delete this service entry?')) { db.services = db.services.filter(s => s.id !== id); save(); } }
+
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '');
+function exportCSV() {
+  const rows = [['date', 'equipment', 'make_model', 'serial_vin', 'hours_or_miles', 'service_type', 'routine', 'work_done', 'parts_cost', 'labor_cost', 'performed_by']];
+  db.services.forEach(s => { const m = db.machines.find(x => x.id === s.machine) || {}; rows.push([s.date, m.name, m.model, m.serial, s.reading, s.type, s.routine ? 'yes' : 'no', s.desc, s.parts, s.labor, s.by]); });
+  download(`equipment-log-${today()}.csv`, rows.map(r => r.map(cell).join(',')).join('\n'), 'text/csv');
+}
+function backup() { download(`equipment-backup-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'); }
+function restore(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.machines) throw 0;
+  if (confirm('Replace current equipment records with this backup?')) { db = d; save(); } } catch { alert('Not an equipment backup file.'); } }); inp.value = ''; }
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Markets — FarmHub</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 16px; }
+  .tile { cursor: pointer; }
+  .tile.selected { outline: 2px solid var(--green); }
+  .tile .name { color: var(--muted); font-size: .85rem; }
+  .tile .price { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .chg { font-size: .85rem; }
+  #chart { width: 100%; height: 320px; display: block; }
+  #chart text { font-size: 11px; fill: var(--muted); }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: .8rem; display: none; }
+</style>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html">🌾 FarmHub</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="market.html" class="active">Crop Markets</a>
+    <a href="livestock-tracker.html">Livestock Tracker</a>
+    <a href="equipment.html">Equipment Maintenance</a>
+    <a href="calculators.html">Calculators</a>
+  </nav>
+</header>
+<main>
+  <h1>Crop &amp; livestock markets</h1>
+  <p class="lead" id="source">Loading…</p>
+  <div id="notice"></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card" style="position:relative">
+    <h2 id="chartTitle" style="margin-top:0"></h2>
+    <svg id="chart" viewBox="0 0 800 320"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="toolbar"><h2 style="margin:0;flex:1">Monthly history</h2><button class="btn ghost small" id="csv">Download CSV</button></div>
+    <table id="history"></table>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin-top:0">Add your local elevator bids</h2>
+    <p class="lead" style="margin-bottom:12px">Track the cash price you're actually offered and your basis against the national average. Saved in this browser.</p>
+    <div class="form">
+      <div><label>Date</label><input type="date" id="bDate"></div>
+      <div><label>Commodity</label><select id="bCrop"></select></div>
+      <div><label>Elevator / buyer</label><input id="bWhere" placeholder="Co-op, Main St"></div>
+      <div><label>Cash bid</label><input type="number" step="0.01" id="bPrice"></div>
+      <div style="align-self:end"><button class="btn" id="bAdd">Add bid</button></div>
+    </div>
+    <table id="bids" style="margin-top:12px"></table>
+  </div>
+</main>
+<footer>Data: USDA National Agricultural Statistics Service, prices received (national, monthly). Not trading advice.</footer>
+
+<script>
+let data, current;
+const $ = id => document.getElementById(id);
+const fmt = (v, unit) => '$' + v.toFixed(unit === '$/cwt' ? 0 : 2);
+const monthLabel = ym => { const [y, m] = ym.split('-'); return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: '2-digit' }); };
+
+fetch('data/market.json').then(r => r.json()).then(d => {
+  data = d;
+  $('source').textContent = d.source + ' · Updated ' + d.updated;
+  if (d.sample) $('notice').innerHTML = '<div class="notice"><b>Showing sample data.</b> These numbers are placeholders, not real prices. Add a free <code>NASS_API_KEY</code> secret to the repo and run the “Update market data” action (see README).</div>';
+  renderTiles(); select(d.commodities[0].id); initBids();
+}).catch(() => {
+  $('source').textContent = '';
+  $('notice').innerHTML = '<div class="notice">Couldn\'t load <code>data/market.json</code>. If you opened this file directly from your computer, view it through GitHub Pages or run <code>python -m http.server</code> in the repo folder.</div>';
+});
+
+function renderTiles() {
+  $('tiles').innerHTML = data.commodities.map(c => {
+    const s = c.series, last = s[s.length - 1][1], prev = s[s.length - 2] ? s[s.length - 2][1] : last;
+    const chg = last - prev, pct = prev ? chg / prev * 100 : 0;
+    return `<div class="card tile" data-id="${c.id}">
+      <div class="name">${c.name} · ${c.unit}</div>
+      <div class="price">${fmt(last, c.unit)}</div>
+      <div class="chg ${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)} (${pct.toFixed(1)}%) vs prior month</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => select(t.dataset.id));
+}
+
+function select(id) {
+  current = data.commodities.find(c => c.id === id);
+  document.querySelectorAll('.tile').forEach(t => t.classList.toggle('selected', t.dataset.id === id));
+  $('chartTitle').textContent = `${current.name} (${current.unit})`;
+  drawChart(); renderHistory();
+}
+
+function drawChart() {
+  const svg = $('chart'), s = current.series, W = svg.clientWidth || 800, H = 320, P = { l: 50, r: 16, t: 12, b: 28 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const vals = s.map(p => p[1]); let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
+  const x = i => P.l + (s.length === 1 ? 0 : i / (s.length - 1)) * (W - P.l - P.r);
+  const y = v => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2ded2"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(current.unit === '$/cwt' ? 0 : 2)}</text>`;
+  }
+  const step = Math.ceil(s.length / 8);
+  s.forEach((p, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${monthLabel(p[0])}</text>`; });
+  const pts = s.map((p, i) => `${x(i)},${y(p[1])}`).join(' ');
+  g += `<polygon points="${x(0)},${H - P.b} ${pts} ${x(s.length - 1)},${H - P.b}" fill="#3f6b2a" fill-opacity=".08"/>`;
+  g += `<polyline points="${pts}" fill="none" stroke="#3f6b2a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  s.forEach((p, i) => g += `<circle cx="${x(i)}" cy="${y(p[1])}" r="9" fill="transparent" data-i="${i}"/>`);
+  svg.innerHTML = g;
+  svg.querySelectorAll('circle').forEach(c => {
+    c.onmouseenter = e => { const p = s[c.dataset.i]; const tip = $('tip'); tip.textContent = `${monthLabel(p[0])}: ${fmt(p[1], current.unit)}`; tip.style.display = 'block';
+      const r = svg.getBoundingClientRect(), pr = svg.parentElement.getBoundingClientRect();
+      tip.style.left = (r.left - pr.left + c.cx.baseVal.value / W * r.width + 8) + 'px'; tip.style.top = (r.top - pr.top + c.cy.baseVal.value / H * r.height - 30) + 'px'; };
+    c.onmouseleave = () => $('tip').style.display = 'none';
+  });
+}
+
+window.addEventListener('resize', () => current && drawChart());
+
+function renderHistory() {
+  const s = [...current.series].reverse();
+  $('history').innerHTML = '<tr><th>Month</th><th class="num">Price</th><th class="num">Change</th></tr>' +
+    s.map((p, i) => { const prev = s[i + 1]; const ch = prev ? p[1] - prev[1] : null;
+      return `<tr><td>${monthLabel(p[0])}</td><td class="num">${fmt(p[1], current.unit)}</td><td class="num ${ch == null ? '' : ch >= 0 ? 'up' : 'down'}">${ch == null ? '—' : (ch >= 0 ? '+' : '') + ch.toFixed(2)}</td></tr>`; }).join('');
+}
+
+$('csv').onclick = () => {
+  const rows = ['commodity,unit,month,price'];
+  data.commodities.forEach(c => c.series.forEach(p => rows.push(`${c.name},${c.unit},${p[0]},${p[1]}`)));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+  a.download = 'market-prices.csv'; a.click();
+};
+
+// Local elevator bids
+const BKEY = 'farmhub.bids';
+const loadBids = () => JSON.parse(localStorage.getItem(BKEY) || '[]');
+function initBids() {
+  $('bCrop').innerHTML = data.commodities.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  { const x = new Date(); $('bDate').value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+  $('bAdd').onclick = () => {
+    const price = parseFloat($('bPrice').value); if (isNaN(price)) return;
+    const bids = loadBids(); bids.unshift({ date: $('bDate').value, crop: $('bCrop').value, where: $('bWhere').value, price });
+    localStorage.setItem(BKEY, JSON.stringify(bids)); $('bPrice').value = ''; renderBids();
+  };
+  renderBids();
+}
+function renderBids() {
+  const bids = loadBids();
+  if (!bids.length) { $('bids').innerHTML = ''; return; }
+  $('bids').innerHTML = '<tr><th>Date</th><th>Commodity</th><th>Buyer</th><th class="num">Bid</th><th class="num">Basis vs national</th><th></th></tr>' +
+    bids.map((b, i) => { const c = data.commodities.find(x => x.id === b.crop); const nat = c ? c.series[c.series.length - 1][1] : null; const basis = nat != null ? b.price - nat : null;
+      return `<tr><td>${b.date}</td><td>${c ? c.name : b.crop}</td><td>${esc(b.where)}</td><td class="num">$${b.price.toFixed(2)}</td><td class="num ${basis >= 0 ? 'up' : 'down'}">${basis == null ? '—' : (basis >= 0 ? '+' : '') + basis.toFixed(2)}</td><td><button class="btn danger small" onclick="delBid(${i})">✕</button></td></tr>`; }).join('');
+}
+function delBid(i) { const b = loadBids(); b.splice(i, 1); localStorage.setItem(BKEY, JSON.stringify(b)); renderBids(); }
+function esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+</script>
+</body>
+</html>

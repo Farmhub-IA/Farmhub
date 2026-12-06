@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Equipment Maintenance Record Sheet</title>
+<style>
+  @page { size: letter landscape; margin: 0.4in; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; color: #222; margin: 24px; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  .info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 18px; margin-bottom: 12px; font-size: 13px; }
+  .info div { border-bottom: 1px solid #555; padding-top: 14px; }
+  .info span { font-size: 10px; color: #666; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: #e6eedd; font-size: 10px; text-transform: uppercase; padding: 6px 4px; border: 1px solid #555; }
+  td { border: 1px solid #555; height: 26px; }
+  .bar { margin-bottom: 14px; }
+  .bar button { padding: 8px 14px; background: #3f6b2a; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  .foot { font-size: 10px; color: #666; margin-top: 8px; }
+  @media print { .bar { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨 Print this sheet</button> <a href="../equipment.html">← Back to FarmHub</a></div>
+<h1>Equipment Maintenance Record</h1>
+<div class="info">
+  <div><span>Equipment</span></div><div><span>Make / model</span></div><div><span>Year</span></div><div><span>Serial / VIN</span></div>
+  <div><span>Service interval (hrs / mi / days)</span></div><div><span>Engine oil type</span></div><div><span>Oil filter part #</span></div><div><span>Fuel / air filter part #</span></div>
+</div>
+<table>
+  <thead><tr><th style="width:8%">Date</th><th style="width:7%">Hours / miles</th><th style="width:13%">Service type</th><th>Parts used / work done</th><th style="width:7%">Parts $</th><th style="width:7%">Labor $</th><th style="width:9%">Done by</th><th style="width:9%">Next due</th><th style="width:5%">Initials</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="foot">FarmHub · Service types: oil &amp; filter, grease, hydraulic, air filter, fuel filter, coolant, belts, tires, repair, inspection.</div>
+<script>document.getElementById('rows').innerHTML = Array(16).fill('<tr>' + '<td></td>'.repeat(9) + '</tr>').join('');</script>
+</body>
+</html>

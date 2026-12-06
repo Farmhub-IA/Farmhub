@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livestock Tracker — FarmHub</title>
+<!-- Standalone file: download it and open in any browser. Works offline. Data is saved in this browser; use Backup to save a file. -->
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#23291f;--muted:#6b7262;--line:#e2ded2;--green:#3f6b2a;--soft:#e6eedd;--red:#b04a3a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--green);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:1.15rem}header a{color:#e8f0e0;font-size:.9rem}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tabs button{background:none;border:0;color:#e8f0e0;padding:8px 12px;border-radius:6px;font:inherit;cursor:pointer}
+.tabs button.on,.tabs button:hover{background:rgba(255,255,255,.15);color:#fff}
+main{max-width:1150px;margin:0 auto;padding:24px 18px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:1.2rem}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.stat .n{font-size:1.8rem;font-weight:700}.stat .l{color:var(--muted);font-size:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.03em}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.form .full{grid-column:1/-1}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+.btn{border:1px solid var(--green);background:var(--green);color:#fff;padding:7px 13px;border-radius:6px;font:inherit;font-size:.9rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--green)}.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}.btn.sm{padding:3px 8px;font-size:.8rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input,.bar select{width:auto}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;background:var(--soft);color:var(--green)}
+.badge.warn{background:#f8ecd4;color:#8a5a10}.badge.bad{background:#f6dcd7;color:var(--red)}.badge.gray{background:#eee;color:#666}
+.muted{color:var(--muted)}.hide{display:none}
+dialog{border:0;border-radius:12px;padding:20px;max-width:720px;width:95%}dialog::backdrop{background:rgba(0,0,0,.35)}
+@media print{header,.bar,.noprint{display:none!important}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <b>🐄 Livestock Tracker</b><a href="index.html">← FarmHub</a>
+  <nav class="tabs" id="tabs">
+    <button data-t="dash" class="on">Dashboard</button><button data-t="animals">Animals</button>
+    <button data-t="weights">Weights</button><button data-t="health">Health</button>
+    <button data-t="breeding">Breeding</button><button data-t="data">Backup / Import</button>
+  </nav>
+</header>
+<main>
+
+<section id="dash">
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>Upcoming births (next 60 days)</h2><table id="dueSoon"></table></div>
+  <div class="card"><h2>Active withdrawal periods — do not sell / milk</h2><table id="withdrawals"></table></div>
+  <div class="card"><h2>Recent health events</h2><table id="recentHealth"></table></div>
+</section>
+
+<section id="animals" class="hide">
+  <div class="bar">
+    <button class="btn" onclick="editAnimal()">+ Add animal</button>
+    <input id="q" placeholder="Search tag, name, breed…" oninput="renderAnimals()">
+    <select id="fSpecies" onchange="renderAnimals()"><option value="">All species</option></select>
+    <select id="fStatus" onchange="renderAnimals()"><option value="Active">Active</option><option value="">All statuses</option><option>Sold</option><option>Dead</option><option>Culled</option></select>
+    <button class="btn ghost" onclick="exportCSV('animals')">Export CSV</button>
+    <button class="btn ghost" onclick="print()">Print</button>
+  </div>
+  <div class="card"><table id="animalTable"></table></div>
+</section>
+
+<section id="weights" class="hide">
+  <div class="card noprint"><h2>Record weight</h2>
+    <div class="form"><div><label>Animal</label><select id="wAnimal" class="animalSel"></select></div>
+      <div><label>Date</label><input type="date" id="wDate"></div><div><label>Weight (lb)</label><input type="number" id="wVal"></div>
+      <div><label>Notes</label><input id="wNote"></div><div style="align-self:end"><button class="btn" onclick="addWeight()">Save</button></div></div></div>
+  <div class="card"><div class="bar"><h2 style="margin:0;flex:1">Weight history</h2><button class="btn ghost sm" onclick="exportCSV('weights')">Export CSV</button></div><table id="weightTable"></table></div>
+</section>
+
+<section id="health" class="hide">
+  <div class="card noprint"><h2>Record treatment / vaccination</h2>
+    <div class="form"><div><label>Animal</label><select id="hAnimal" class="animalSel"></select></div>
+      <div><label>Date</label><input type="date" id="hDate"></div>
+      <div><label>Type</label><select id="hType"><option>Vaccination</option><option>Treatment</option><option>Deworming</option><option>Vet visit</option><option>Hoof / foot</option><option>Injury</option><option>Other</option></select></div>
+      <div><label>Product / description</label><input id="hProduct"></div><div><label>Dose</label><input id="hDose"></div>
+      <div><label>Withdrawal (days)</label><input type="number" id="hWd" placeholder="0"></div>
+      <div class="full"><label>Notes</label><input id="hNote"></div>
+      <div><button class="btn" onclick="addHealth()">Save</button></div></div></div>
+  <div class="card"><div class="bar"><h2 style="margin:0;flex:1">Health log</h2><button class="btn ghost sm" onclick="exportCSV('health')">Export CSV</button></div><table id="healthTable"></table></div>
+</section>
+
+<section id="breeding" class="hide">
+  <div class="card noprint"><h2>Record breeding</h2>
+    <div class="form"><div><label>Female</label><select id="bDam" class="animalSel"></select></div>
+      <div><label>Sire (tag or name)</label><input id="bSire"></div><div><label>Date bred</label><input type="date" id="bDate"></div>
+      <div><label>Method</label><select id="bMethod"><option>Natural</option><option>AI</option><option>Embryo transfer</option></select></div>
+      <div style="align-self:end"><button class="btn" onclick="addBreeding()">Save</button></div></div>
+    <p class="muted" style="font-size:.85rem;margin:10px 0 0">Due date uses average gestation: cattle 283 d, sheep 147, goats 150, pigs 114, horses 340, alpacas/llamas 345, rabbits 31.</p></div>
+  <div class="card"><h2>Breeding records</h2><table id="breedTable"></table></div>
+</section>
+
+<section id="data" class="hide">
+  <div class="card"><h2>Backup &amp; restore</h2>
+    <p>Records are saved in this browser on this computer. Download a backup regularly, and use it to move your records to another computer.</p>
+    <div class="bar"><button class="btn" onclick="backup()">Download backup (.json)</button>
+      <label class="btn ghost" style="margin:0;color:var(--green)">Restore from backup<input type="file" accept=".json" onchange="restore(this)" hidden></label></div></div>
+  <div class="card"><h2>Import animals from CSV</h2>
+    <p class="muted">Columns: tag, name, species, breed, sex, dob, dam, sire, location, status, notes (first row is the header). Matches the FarmHub <i>livestock-template.csv</i>.</p>
+    <label class="btn ghost" style="display:inline-block;color:var(--green)">Choose CSV<input type="file" accept=".csv" onchange="importCSV(this)" hidden></label></div>
+  <div class="card"><h2>Start over</h2><button class="btn danger" onclick="wipe()">Delete all records in this browser</button></div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="animalForm">
+  <h2 id="dlgTitle">Animal</h2>
+  <div class="form">
+    <div><label>Tag / ID *</label><input name="tag" required></div><div><label>Name</label><input name="name"></div>
+    <div><label>Species</label><select name="species"><option>Cattle</option><option>Sheep</option><option>Goat</option><option>Pig</option><option>Horse</option><option>Alpaca/Llama</option><option>Rabbit</option><option>Poultry</option><option>Other</option></select></div>
+    <div><label>Breed</label><input name="breed"></div>
+    <div><label>Sex</label><select name="sex"><option>Female</option><option>Male</option><option>Castrated male</option></select></div>
+    <div><label>Date of birth</label><input type="date" name="dob"></div>
+    <div><label>Dam</label><input name="dam"></div><div><label>Sire</label><input name="sire"></div>
+    <div><label>Pasture / pen</label><input name="location"></div>
+    <div><label>Status</label><select name="status"><option>Active</option><option>Sold</option><option>Dead</option><option>Culled</option></select></div>
+    <div><label>Purchase / sale price</label><input type="number" name="price"></div>
+    <div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+  </div>
+  <div class="bar" style="margin:16px 0 0;justify-content:flex-end">
+    <button class="btn danger" type="button" id="dlgDelete">Delete</button>
+    <button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="save">Save</button>
+  </div>
+</form></dialog>
+
+<script>
+const KEY = 'farmhub.livestock';
+const GESTATION = { Cattle: 283, Sheep: 147, Goat: 150, Pig: 114, Horse: 340, 'Alpaca/Llama': 345, Rabbit: 31 };
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { animals: [], weights: [], health: [], breeding: [] };
+const $ = id => document.getElementById(id);
+const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const ymd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const today = () => ymd(new Date());
+const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + +n); return ymd(x); };
+const daysUntil = d => Math.round((new Date(d + 'T00:00') - new Date(today() + 'T00:00')) / 864e5);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const animal = id => db.animals.find(a => a.id === id) || {};
+const label = a => a.tag ? esc(a.tag + (a.name ? ' · ' + a.name : '')) : '<i>deleted</i>';
+const empty = (t, cols, msg) => t.innerHTML = `<tr><td colspan="${cols}" class="muted">${msg}</td></tr>`;
+
+// Tabs
+$('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== t)); };
+['wDate', 'hDate', 'bDate'].forEach(id => $(id).value = today());
+
+function age(dob) { if (!dob) return ''; const m = Math.floor((Date.now() - new Date(dob)) / (864e5 * 30.44)); return m < 24 ? m + ' mo' : (m / 12).toFixed(1) + ' yr'; }
+function lastWeight(id) { const w = db.weights.filter(w => w.animal === id).sort((a, b) => b.date.localeCompare(a.date)); return w[0]; }
+function adg(id) { const w = db.weights.filter(w => w.animal === id).sort((a, b) => a.date.localeCompare(b.date)); if (w.length < 2) return null;
+  const a = w[w.length - 2], b = w[w.length - 1], d = (new Date(b.date) - new Date(a.date)) / 864e5; return d > 0 ? (b.weight - a.weight) / d : null; }
+
+function renderAll() {
+  const species = [...new Set(db.animals.map(a => a.species))];
+  const fs = $('fSpecies'), cur = fs.value; fs.innerHTML = '<option value="">All species</option>' + species.map(s => `<option>${s}</option>`).join(''); fs.value = cur;
+  const active = db.animals.filter(a => a.status === 'Active').sort((a, b) => a.tag.localeCompare(b.tag, undefined, { numeric: true }));
+  document.querySelectorAll('.animalSel').forEach(s => { const v = s.value; s.innerHTML = active.map(a => `<option value="${a.id}">${label(a)}</option>`).join(''); if (v) s.value = v; });
+  renderDash(); renderAnimals(); renderWeights(); renderHealth(); renderBreeding();
+}
+
+function renderDash() {
+  const active = db.animals.filter(a => a.status === 'Active');
+  const bySpecies = {}; active.forEach(a => bySpecies[a.species] = (bySpecies[a.species] || 0) + 1);
+  const pending = db.breeding.filter(b => !b.outcome);
+  const wd = db.health.filter(h => h.wdEnd && h.wdEnd >= today());
+  $('stats').innerHTML = [[active.length, 'Active animals'], ...Object.entries(bySpecies).map(([s, n]) => [n, s]), [pending.length, 'Pregnancies tracked'], [wd.length, 'In withdrawal']]
+    .map(([n, l]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join('');
+  const due = pending.filter(b => b.due && daysUntil(b.due) <= 60).sort((a, b) => a.due.localeCompare(b.due));
+  due.length ? $('dueSoon').innerHTML = '<tr><th>Female</th><th>Sire</th><th>Bred</th><th>Due</th><th></th></tr>' + due.map(b => { const d = daysUntil(b.due);
+    return `<tr><td>${label(animal(b.dam))}</td><td>${esc(b.sire)}</td><td>${b.date}</td><td>${b.due}</td><td><span class="badge ${d < 0 ? 'bad' : d <= 14 ? 'warn' : ''}">${d < 0 ? Math.abs(d) + ' days overdue' : 'in ' + d + ' days'}</span></td></tr>`; }).join('')
+    : empty($('dueSoon'), 5, 'Nothing due in the next 60 days.');
+  wd.length ? $('withdrawals').innerHTML = '<tr><th>Animal</th><th>Product</th><th>Given</th><th>Clear on</th></tr>' + wd.map(h =>
+    `<tr><td>${label(animal(h.animal))}</td><td>${esc(h.product)}</td><td>${h.date}</td><td><span class="badge bad">${h.wdEnd} (${daysUntil(h.wdEnd)} d)</span></td></tr>`).join('')
+    : empty($('withdrawals'), 4, 'No animals in a withdrawal period.');
+  const rh = [...db.health].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  rh.length ? $('recentHealth').innerHTML = '<tr><th>Date</th><th>Animal</th><th>Type</th><th>Product</th></tr>' + rh.map(h => `<tr><td>${h.date}</td><td>${label(animal(h.animal))}</td><td>${esc(h.type)}</td><td>${esc(h.product)}</td></tr>`).join('')
+    : empty($('recentHealth'), 4, 'No health records yet.');
+}
+
+function renderAnimals() {
+  const q = $('q').value.toLowerCase(), sp = $('fSpecies').value, st = $('fStatus').value;
+  const rows = db.animals.filter(a => (!sp || a.species === sp) && (!st || a.status === st) && (!q || [a.tag, a.name, a.breed, a.location, a.notes].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => a.tag.localeCompare(b.tag, undefined, { numeric: true }));
+  if (!rows.length) return empty($('animalTable'), 9, db.animals.length ? 'No matches.' : 'No animals yet — click “Add animal”.');
+  $('animalTable').innerHTML = '<tr><th>Tag</th><th>Name</th><th>Species / breed</th><th>Sex</th><th>Age</th><th>Last weight</th><th>ADG</th><th>Location</th><th>Status</th></tr>' +
+    rows.map(a => { const w = lastWeight(a.id), g = adg(a.id);
+      return `<tr style="cursor:pointer" onclick="editAnimal('${a.id}')"><td><b>${esc(a.tag)}</b></td><td>${esc(a.name)}</td><td>${esc(a.species)}${a.breed ? ' · ' + esc(a.breed) : ''}</td><td>${esc(a.sex)}</td><td>${age(a.dob)}</td>
+      <td>${w ? w.weight + ' lb <span class="muted">(' + w.date + ')</span>' : ''}</td><td>${g == null ? '' : g.toFixed(2) + ' lb/d'}</td><td>${esc(a.location)}</td>
+      <td><span class="badge ${a.status === 'Active' ? '' : 'gray'}">${a.status}</span></td></tr>`; }).join('');
+}
+
+function editAnimal(id) {
+  const f = $('animalForm'), a = id ? animal(id) : { status: 'Active', species: 'Cattle', sex: 'Female' };
+  [...f.elements].forEach(el => { if (el.name) el.value = a[el.name] ?? ''; });
+  $('dlgTitle').textContent = id ? 'Edit ' + a.tag : 'Add animal';
+  $('dlgDelete').style.display = id ? '' : 'none';
+  $('dlgDelete').onclick = () => { if (confirm('Delete ' + a.tag + ' and all its records?')) {
+    db.animals = db.animals.filter(x => x.id !== id); ['weights', 'health'].forEach(k => db[k] = db[k].filter(r => r.animal !== id));
+    db.breeding = db.breeding.filter(b => b.dam !== id); $('dlg').close(); save(); } };
+  $('dlg').onclose = () => { if ($('dlg').returnValue !== 'save') return;
+    const rec = Object.fromEntries([...f.elements].filter(e => e.name).map(e => [e.name, e.value.trim()]));
+    if (id) Object.assign(animal(id), rec); else db.animals.push({ id: uid(), ...rec }); save(); };
+  $('dlg').returnValue = ''; $('dlg').showModal();
+}
+
+function addWeight() { const v = parseFloat($('wVal').value); if (!$('wAnimal').value || isNaN(v)) return alert('Choose an animal and enter a weight.');
+  db.weights.push({ id: uid(), animal: $('wAnimal').value, date: $('wDate').value, weight: v, notes: $('wNote').value }); $('wVal').value = $('wNote').value = ''; save(); }
+function renderWeights() { const r = [...db.weights].sort((a, b) => b.date.localeCompare(a.date));
+  r.length ? $('weightTable').innerHTML = '<tr><th>Date</th><th>Animal</th><th>Weight (lb)</th><th>Notes</th><th></th></tr>' + r.map(w => `<tr><td>${w.date}</td><td>${label(animal(w.animal))}</td><td>${w.weight}</td><td>${esc(w.notes)}</td><td><button class="btn danger sm" onclick="del('weights','${w.id}')">✕</button></td></tr>`).join('')
+  : empty($('weightTable'), 5, 'No weights recorded.'); }
+
+function addHealth() { if (!$('hAnimal').value) return alert('Add an animal first.'); const wd = parseInt($('hWd').value) || 0;
+  db.health.push({ id: uid(), animal: $('hAnimal').value, date: $('hDate').value, type: $('hType').value, product: $('hProduct').value, dose: $('hDose').value, withdrawal: wd, wdEnd: wd ? addDays($('hDate').value, wd) : '', notes: $('hNote').value });
+  ['hProduct', 'hDose', 'hWd', 'hNote'].forEach(i => $(i).value = ''); save(); }
+function renderHealth() { const r = [...db.health].sort((a, b) => b.date.localeCompare(a.date));
+  r.length ? $('healthTable').innerHTML = '<tr><th>Date</th><th>Animal</th><th>Type</th><th>Product</th><th>Dose</th><th>Withdrawal ends</th><th>Notes</th><th></th></tr>' + r.map(h =>
+    `<tr><td>${h.date}</td><td>${label(animal(h.animal))}</td><td>${esc(h.type)}</td><td>${esc(h.product)}</td><td>${esc(h.dose)}</td><td>${h.wdEnd ? `<span class="badge ${h.wdEnd >= today() ? 'bad' : 'gray'}">${h.wdEnd}</span>` : ''}</td><td>${esc(h.notes)}</td><td><button class="btn danger sm" onclick="del('health','${h.id}')">✕</button></td></tr>`).join('')
+  : empty($('healthTable'), 8, 'No health records.'); }
+
+function addBreeding() { const dam = animal($('bDam').value); if (!dam.id) return alert('Add a female first.');
+  const g = GESTATION[dam.species]; db.breeding.push({ id: uid(), dam: dam.id, sire: $('bSire').value, date: $('bDate').value, method: $('bMethod').value, due: g ? addDays($('bDate').value, g) : '', outcome: '' });
+  $('bSire').value = ''; save(); }
+function setOutcome(id, v) { db.breeding.find(b => b.id === id).outcome = v; save(); }
+function renderBreeding() { const r = [...db.breeding].sort((a, b) => b.date.localeCompare(a.date));
+  r.length ? $('breedTable').innerHTML = '<tr><th>Female</th><th>Sire</th><th>Bred</th><th>Method</th><th>Due</th><th>Outcome</th><th></th></tr>' + r.map(b =>
+    `<tr><td>${label(animal(b.dam))}</td><td>${esc(b.sire)}</td><td>${b.date}</td><td>${b.method}</td><td>${b.due || '—'}</td>
+    <td><select onchange="setOutcome('${b.id}',this.value)">${['', 'Confirmed pregnant', 'Open', 'Born – single', 'Born – twins', 'Born – multiple', 'Lost'].map(o => `<option ${o === b.outcome ? 'selected' : ''} value="${o}">${o || 'Pending'}</option>`).join('')}</select></td>
+    <td><button class="btn danger sm" onclick="del('breeding','${b.id}')">✕</button></td></tr>`).join('')
+  : empty($('breedTable'), 7, 'No breeding records.'); }
+
+function del(k, id) { if (confirm('Delete this record?')) { db[k] = db[k].filter(r => r.id !== id); save(); } }
+
+// Import / export
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+const csvCell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '');
+function exportCSV(k) { const rows = db[k].map(r => { const o = { ...r }; if (o.animal) o.animal = animal(o.animal).tag; if (o.dam) o.dam = k === 'breeding' ? animal(o.dam).tag : o.dam; delete o.id; return o; });
+  if (!rows.length) return alert('Nothing to export.'); const cols = Object.keys(rows[0]);
+  download(`livestock-${k}-${today()}.csv`, [cols.join(','), ...rows.map(r => cols.map(c => csvCell(r[c])).join(','))].join('\n'), 'text/csv'); }
+function backup() { download(`livestock-backup-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'); }
+function restore(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.animals) throw 0;
+  if (confirm('Replace all current records with this backup?')) { db = d; save(); alert('Restored ' + d.animals.length + ' animals.'); } } catch { alert('That file is not a livestock backup.'); } }); inp.value = ''; }
+function parseCSV(t) { const rows = [], re = /("([^"]|"")*"|[^,\n\r]*)(,|\r?\n|$)/g; let row = [], m;
+  while ((m = re.exec(t)) && m[0] !== '') { let v = m[1]; if (v.startsWith('"')) v = v.slice(1, -1).replace(/""/g, '"'); row.push(v.trim()); if (m[3] !== ',') { rows.push(row); row = []; } }
+  return rows.filter(r => r.some(c => c)); }
+function importCSV(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { const [head, ...rows] = parseCSV(t); const h = head.map(x => x.toLowerCase());
+  let n = 0; rows.forEach(r => { const o = Object.fromEntries(h.map((k, i) => [k, r[i] || ''])); if (!o.tag) return;
+    db.animals.push({ id: uid(), tag: o.tag, name: o.name, species: o.species || 'Cattle', breed: o.breed, sex: o.sex || 'Female', dob: o.dob, dam: o.dam, sire: o.sire, location: o.location, status: o.status || 'Active', price: o.price, notes: o.notes }); n++; });
+  save(); alert('Imported ' + n + ' animals.'); }); inp.value = ''; }
+function wipe() { if (confirm('Delete ALL livestock records in this browser? Download a backup first if you might need them.')) { db = { animals: [], weights: [], health: [], breeding: [] }; save(); } }
+
+renderAll();
+</script>
+</body>
+</html>
