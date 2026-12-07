@@ -1,7 +1,7 @@
 {
  "sample": false,
  "source": "USDA NASS Quick Stats \u2014 national monthly prices received",
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "commodities": [
   {
    "id": "corn",
